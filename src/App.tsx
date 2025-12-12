@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Users, Calculator, DollarSign } from 'lucide-react';
+import { Users, Calculator, DollarSign, Info } from 'lucide-react';
 
 const InputField = ({ label, value, onChange, prefix = '$' }: {
   label: string;
@@ -13,11 +13,12 @@ const InputField = ({ label, value, onChange, prefix = '$' }: {
       <span className="absolute left-3 top-2 text-gray-500">{prefix}</span>
       <input
         type="number"
-        value={value}
+        value={value === 0 ? '' : value}
         onChange={(e) => {
           const newValue = e.target.value === '' ? 0 : Number(e.target.value);
           onChange(newValue);
         }}
+        placeholder="0"
         className="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
       />
     </div>
@@ -33,6 +34,7 @@ const getInitialValue = (paramName: string, defaultValue: number): number => {
 export default function SkiVacationCalculator() {
   const [adults, setAdults] = useState(() => getInitialValue('adults', 2));
   const [kids, setKids] = useState(() => getInitialValue('kids', 2));
+  const [showInfoModal, setShowInfoModal] = useState(false);
 
   // ClubMed option
   const [clubMedPerPerson, setClubMedPerPerson] = useState(() => getInitialValue('clubMed', 1500));
@@ -226,21 +228,27 @@ export default function SkiVacationCalculator() {
 
           {/* Self-Organized */}
           <div className="bg-white rounded-xl shadow-lg p-6">
-            <h2 className="text-xl font-bold text-green-600 mb-4">Self-Organized</h2>
+            <div className="flex items-center gap-2 mb-4">
+              <h2 className="text-xl font-bold text-green-600">Self-Organized</h2>
+              <Info 
+                className="w-4 h-4 text-gray-400 hover:text-gray-600 cursor-pointer" 
+                onClick={() => setShowInfoModal(true)}
+              />
+            </div>
             <p className="text-sm text-gray-600 mb-4">Build your own</p>
             
             <div className="space-y-1">
-              <div className="text-xs font-semibold text-gray-700 mt-3 mb-2">Per Person:</div>
+              <div className="text-sm font-bold text-gray-800 mt-4 mb-3 uppercase tracking-wide border-b border-gray-200 pb-1">Per Person:</div>
               <InputField label="Flight" value={selfFlightPerPerson} onChange={setSelfFlightPerPerson} />
               <InputField label="Gear rental" value={selfGearPerPerson} onChange={setSelfGearPerPerson} />
               <InputField label="Ski pass" value={selfPassPerPerson} onChange={setSelfPassPerPerson} />
               <InputField label="Meals" value={selfMealsPerPerson} onChange={setSelfMealsPerPerson} />
               
-              <div className="text-xs font-semibold text-gray-700 mt-3 mb-2">Per Kid:</div>
+              <div className="text-sm font-bold text-gray-800 mt-4 mb-3 uppercase tracking-wide border-b border-gray-200 pb-1">Per Kid:</div>
               <InputField label="Ski school" value={selfSchoolPerKid} onChange={setSelfSchoolPerKid} />
               <InputField label="Ski suit" value={selfSuitPerKid} onChange={setSelfSuitPerKid} />
               
-              <div className="text-xs font-semibold text-gray-700 mt-3 mb-2">Shared:</div>
+              <div className="text-sm font-bold text-gray-800 mt-4 mb-3 uppercase tracking-wide border-b border-gray-200 pb-1">Shared:</div>
               <InputField label="Car rental" value={selfCarRental} onChange={setSelfCarRental} />
               <InputField label="Chalet" value={selfChalet} onChange={setSelfChalet} />
             </div>
@@ -293,6 +301,40 @@ export default function SkiVacationCalculator() {
             </p>
           )}
         </div>
+
+        {/* Info Modal */}
+        {showInfoModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-xl shadow-2xl p-6 max-w-md mx-4">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-bold text-gray-800">Cost Calculation Explained</h3>
+                <button 
+                  onClick={() => setShowInfoModal(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="space-y-3 text-sm text-gray-600">
+                <div>
+                  <div className="font-semibold text-green-600">Per Person costs</div>
+                  <div>Applied to all {adults + kids} people (adults + kids)</div>
+                  <div className="text-xs text-gray-500">Flight, Gear rental, Ski pass, Meals</div>
+                </div>
+                <div>
+                  <div className="font-semibold text-blue-600">Per Kid costs</div>
+                  <div>Applied only to {kids} kids</div>
+                  <div className="text-xs text-gray-500">Ski school, Ski suit</div>
+                </div>
+                <div>
+                  <div className="font-semibold text-purple-600">Shared costs</div>
+                  <div>One-time cost for the whole group</div>
+                  <div className="text-xs text-gray-500">Car rental, Chalet</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
