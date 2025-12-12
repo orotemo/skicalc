@@ -35,9 +35,10 @@ const InputField = ({
 const getInitialValue = (paramName: string, defaultValue: number): number => {
   if (typeof window === "undefined") return defaultValue;
   const params = new URLSearchParams(window.location.search);
-  return params.has(paramName)
-    ? Number(params.get(paramName)) || defaultValue
-    : defaultValue;
+  if (!params.has(paramName)) return defaultValue;
+  const value = params.get(paramName);
+  const numValue = Number(value);
+  return isNaN(numValue) ? defaultValue : numValue;
 };
 
 export default function SkiVacationCalculator() {
